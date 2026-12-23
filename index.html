@@ -4,998 +4,630 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#08090b">
-<meta name="description" content="INDUS DIGITAL - Live TV, anytime, anywhere.">
-<title>INDUS DIGITAL</title>
+<meta name="theme-color" content="#080808">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="INDUS DIGITAL">
+<title>INDUS DIGITAL | Premium Live TV</title>
 
-<script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.17/dist/hls.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
 
 <style>
 :root {
-  --bg:#08090b;
-  --sidebar:#090a0c;
-  --panel:#15171b;
-  --gold:#f1c46b;
-  --gold-dark:#d99d32;
-  --text:#f7f7f7;
-  --muted:#a1a1a8;
-  --red:#e51e2b;
-  --line:#25272c;
-  --sidebar-width:220px;
+  --bg:#080808;
+  --panel:#141414;
+  --panel2:#202020;
+  --gold:#d8b66a;
+  --gold-light:#f4dda3;
+  --text:#ffffff;
+  --muted:#929292;
+  --border:rgba(216,182,106,.2);
 }
 
-* { box-sizing:border-box; }
+* {
+  box-sizing:border-box;
+  -webkit-tap-highlight-color:transparent;
+}
 
-html { scroll-behavior:smooth; }
+html {scroll-behavior:smooth}
 
 body {
   margin:0;
   background:var(--bg);
   color:var(--text);
-  font-family:Arial,Helvetica,sans-serif;
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  padding-bottom:100px;
 }
 
-button,input,select { font:inherit; }
-button { cursor:pointer; }
+button,input {font:inherit}
+button {cursor:pointer}
 
-.app { min-height:100vh; }
-
-/* SIDEBAR */
-
-.sidebar {
-  position:fixed;
-  inset:0 auto 0 0;
-  width:var(--sidebar-width);
-  padding:25px 14px;
-  background:var(--sidebar);
-  border-right:1px solid var(--line);
-  overflow-y:auto;
-  z-index:20;
+header {
+  position:sticky;
+  top:0;
+  z-index:50;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  padding:calc(13px + env(safe-area-inset-top)) 18px 13px;
+  background:rgba(8,8,8,.96);
+  border-bottom:1px solid var(--border);
+  backdrop-filter:blur(18px);
 }
 
 .brand {
   display:flex;
   align-items:center;
-  gap:12px;
-  padding:0 10px 30px;
+  gap:11px;
 }
 
-.brand-logo {
-  width:48px;
-  height:48px;
+.brand-mark {
+  width:41px;
+  height:41px;
   display:grid;
   place-items:center;
-  border:2px solid var(--gold);
-  border-radius:50%;
+  border:1px solid var(--gold);
+  border-radius:12px;
   color:var(--gold);
-  font-size:19px;
+  font-size:21px;
   font-weight:900;
-  background:radial-gradient(circle,#28231a,#090a0c 72%);
 }
 
 .brand-name {
-  font-size:17px;
+  font-size:16px;
   font-weight:900;
-  letter-spacing:.8px;
-  line-height:1.25;
+  letter-spacing:2px;
 }
 
-.brand-name span { color:var(--gold); }
-
-.menu-label {
-  padding:12px;
-  color:#777982;
-  font-size:10px;
-  font-weight:bold;
-  letter-spacing:1.6px;
-}
-
-.nav-link {
-  display:flex;
-  align-items:center;
-  gap:13px;
-  width:100%;
-  padding:12px 13px;
-  margin:3px 0;
-  border:0;
-  border-radius:8px;
-  background:transparent;
-  color:#d0d0d3;
-  text-align:left;
-  font-size:13px;
-}
-
-.nav-link:hover,
-.nav-link.active {
-  color:#17120a;
-  background:linear-gradient(110deg,#e9b84e,#ffdc87);
-}
-
-.nav-icon {
-  width:21px;
-  text-align:center;
-  font-size:17px;
-}
-
-.sidebar-divider {
-  height:1px;
-  background:#34343a;
-  margin:14px 10px;
-}
-
-.sidebar-footer {
-  margin:25px 8px 5px;
-  padding:15px 8px;
-  border-top:1px solid #383027;
-  color:#b6b6b9;
-  font-size:11px;
-  line-height:1.5;
-}
-
-.sidebar-footer strong {
+.brand-sub {
+  font-size:9px;
   color:var(--gold);
-  font-size:14px;
+  letter-spacing:3px;
+  margin-top:4px;
 }
 
-/* MAIN AREA */
-
-.main {
-  margin-left:var(--sidebar-width);
-  padding:20px 25px 90px;
-  max-width:1900px;
+.status {
+  font-size:10px;
+  color:var(--gold);
+  letter-spacing:1px;
 }
 
-.topbar {
-  display:flex;
-  align-items:center;
-  justify-content:flex-end;
-  gap:14px;
-  min-height:48px;
-  margin-bottom:12px;
+main {
+  max-width:1100px;
+  margin:auto;
+  padding:18px;
 }
-
-.mobile-brand { display:none; }
-
-.search-wrap {
-  display:flex;
-  align-items:center;
-  gap:10px;
-  width:min(390px,45%);
-  height:43px;
-  padding:0 15px;
-  border:1px solid #292b30;
-  border-radius:30px;
-  background:#17191d;
-}
-
-.search-icon {
-  color:#aaa;
-  font-size:20px;
-}
-
-.search-wrap input {
-  width:100%;
-  border:0;
-  outline:0;
-  background:transparent;
-  color:white;
-  font-size:13px;
-}
-
-.search-wrap input::placeholder { color:#999; }
-
-.top-actions {
-  display:flex;
-  gap:9px;
-}
-
-.btn {
-  padding:11px 15px;
-  border:1px solid #303137;
-  border-radius:9px;
-  background:#17191d;
-  color:white;
-  font-size:12px;
-  font-weight:bold;
-}
-
-.btn:hover { border-color:var(--gold); }
-
-.btn-gold {
-  border:0;
-  background:linear-gradient(110deg,#f8d981,#e8aa3f);
-  color:#17120a;
-}
-
-/* HERO BANNER */
 
 .hero {
-  display:grid;
-  grid-template-columns:.92fr 1.08fr;
-  align-items:center;
-  gap:15px;
-  min-height:280px;
-  padding:20px 28px;
-  border:1px solid #29251e;
-  border-radius:12px;
-  overflow:hidden;
+  min-height:195px;
+  padding:25px;
+  border:1px solid var(--border);
+  border-radius:23px;
   background:
-    radial-gradient(ellipse at 80% 45%,rgba(194,139,47,.20),transparent 42%),
-    linear-gradient(105deg,#090a0c,#17130e);
+    radial-gradient(circle at 85% 15%,rgba(216,182,106,.24),transparent 40%),
+    linear-gradient(135deg,#282218,#111 70%);
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  margin-bottom:22px;
+  overflow:hidden;
 }
 
-.hero-copy { position:relative; z-index:2; }
-
-.hero-kicker {
-  margin-bottom:13px;
+.hero-tag {
   color:var(--gold);
   font-size:10px;
-  font-weight:bold;
-  letter-spacing:2px;
+  font-weight:800;
+  letter-spacing:3px;
 }
 
 .hero h1 {
-  margin:0 0 13px;
-  font-size:clamp(30px,4vw,52px);
-  line-height:1.12;
-  font-weight:500;
-  letter-spacing:-1.5px;
-}
-
-.hero h1 span {
-  color:var(--gold);
-  font-weight:800;
+  font-size:31px;
+  line-height:1.1;
+  letter-spacing:-1px;
+  margin:12px 0 9px;
 }
 
 .hero p {
-  margin:0 0 20px;
-  color:#d0d0d0;
-  font-size:14px;
+  font-size:13px;
+  color:#bcbcbc;
+  margin:0;
 }
 
-.watch-button {
-  padding:13px 23px;
-  border:0;
-  border-radius:28px;
-  background:linear-gradient(110deg,#f8d981,#eaa13b);
-  color:#17120a;
-  font-weight:bold;
+.section-title {
+  font-size:16px;
+  font-weight:800;
+  margin:25px 0 13px;
+}
+
+.playlist-box {
+  padding:17px;
+  background:var(--panel);
+  border:1px solid var(--border);
+  border-radius:19px;
+}
+
+.playlist-box label {
+  display:block;
+  font-size:12px;
+  font-weight:800;
+  color:var(--gold);
+  margin-bottom:10px;
+}
+
+.url-input,.search {
+  width:100%;
+  padding:15px;
+  background:#090909;
+  border:1px solid #373737;
+  border-radius:12px;
+  color:white;
+  outline:none;
   font-size:13px;
 }
 
-/* CSS-ONLY FEATURE ART */
-
-.hero-art {
-  position:relative;
-  height:250px;
-  display:grid;
-  place-items:center;
-  overflow:hidden;
-  border:1px solid #34312a;
-  border-radius:11px;
-  background:
-    radial-gradient(ellipse at 50% 85%,rgba(174,192,220,.23),transparent 40%),
-    radial-gradient(ellipse at 50% 100%,#334a61,#101a2a 55%,#070b13);
+.url-input:focus,.search:focus {
+  border-color:var(--gold);
 }
 
-.hero-art::before {
-  content:"";
-  position:absolute;
-  inset:0;
-  background:repeating-linear-gradient(
-    0deg,
-    transparent 0 18px,
-    rgba(255,255,255,.035) 19px 20px
-  );
-}
-
-.hero-art::after {
-  content:"";
-  position:absolute;
-  width:75%;
-  height:45%;
-  bottom:-20%;
-  border:2px solid rgba(255,255,255,.16);
-  border-radius:50%;
-  box-shadow:0 0 40px rgba(255,255,255,.1);
-}
-
-.stadium-light {
-  position:absolute;
-  top:28px;
-  width:55px;
-  height:55px;
-  border-radius:50%;
-  background:#dbeaff;
-  filter:blur(23px);
-  opacity:.8;
-}
-
-.light-left { left:17%; }
-.light-right { right:17%; }
-
-.cricket-symbol {
-  position:relative;
-  z-index:2;
-  font-size:105px;
-  filter:drop-shadow(0 10px 12px #000);
-  transform:rotate(-12deg);
-}
-
-.hero-art-caption {
-  position:absolute;
-  z-index:3;
-  left:17px;
-  bottom:14px;
-  color:#fff;
-  font-size:10px;
-  font-weight:bold;
-  letter-spacing:2px;
-}
-
-.live-badge {
-  position:absolute;
-  z-index:4;
-  top:16px;
-  right:16px;
-  padding:6px 10px;
-  border-radius:5px;
-  background:var(--red);
-  color:white;
-  font-size:12px;
-  font-weight:bold;
-}
-
-/* CATEGORY TABS */
-
-.category-row {
+.actions {
   display:flex;
-  align-items:center;
+  gap:9px;
+  margin-top:12px;
+}
+
+.btn {
+  padding:13px 15px;
+  border:0;
+  border-radius:12px;
+  font-size:12px;
+  font-weight:800;
+}
+
+.btn-gold {
+  flex:1;
+  color:#17130a;
+  background:linear-gradient(135deg,var(--gold-light),var(--gold));
+}
+
+.btn-dark {
+  background:#292929;
+  border:1px solid #444;
+  color:white;
+}
+
+.btn:disabled {
+  opacity:.6;
+  cursor:wait;
+}
+
+.hint {
+  color:var(--muted);
+  font-size:11px;
+  line-height:1.6;
+  margin:12px 0 0;
+}
+
+.message {
+  display:none;
+  margin-top:12px;
+  padding:11px;
+  border:1px solid #66552d;
+  border-radius:10px;
+  background:#202020;
+  color:#ddd;
+  font-size:12px;
+  line-height:1.5;
+}
+
+.message.show {display:block}
+.message.error {border-color:#8b3c3c}
+
+.stats {
+  display:flex;
   gap:10px;
-  padding:18px 0 17px;
+  margin:17px 0;
+}
+
+.stat {
+  flex:1;
+  min-width:0;
+  padding:13px;
+  background:var(--panel);
+  border:1px solid var(--border);
+  border-radius:13px;
+}
+
+.stat strong {
+  display:block;
+  color:var(--gold);
+  font-size:20px;
+}
+
+.stat span {
+  font-size:10px;
+  color:var(--muted);
+}
+
+.category-list {
+  display:flex;
+  gap:8px;
   overflow-x:auto;
+  padding:2px 0 12px;
   scrollbar-width:none;
 }
 
-.category-row::-webkit-scrollbar { display:none; }
+.category-list::-webkit-scrollbar {display:none}
 
-.category {
-  flex:0 0 auto;
-  padding:10px 20px;
-  border:1px solid #292b30;
-  border-radius:25px;
-  background:#17191d;
-  color:#d0d0d0;
-  font-size:12px;
-}
-
-.category.active {
-  border-color:var(--gold);
-  background:var(--gold);
-  color:#17120a;
-  font-weight:bold;
-}
-
-/* CHANNEL GRID */
-
-.section-heading {
-  display:flex;
-  align-items:center;
-  justify-content:space-between;
-  margin:5px 0 14px;
-}
-
-.section-heading h2 {
-  margin:0;
-  font-size:18px;
-}
-
-.channel-count {
-  color:var(--gold);
+.chip {
+  flex-shrink:0;
+  padding:10px 15px;
+  border:1px solid #333;
+  border-radius:30px;
+  background:#171717;
+  color:#bbb;
   font-size:11px;
+}
+
+.chip.active {
+  background:var(--gold);
+  color:#15110a;
+  border-color:var(--gold);
+  font-weight:800;
+}
+
+.search {
+  margin:8px 0 15px;
+  background:var(--panel);
 }
 
 .channel-grid {
   display:grid;
-  grid-template-columns:repeat(6,minmax(0,1fr));
-  gap:12px;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:11px;
 }
 
-.channel-card {
-  min-width:0;
-  overflow:hidden;
-  border:1px solid #24262b;
-  border-radius:10px;
-  background:#15171b;
-  transition:transform .2s,border-color .2s;
-}
-
-.channel-card:hover {
-  transform:translateY(-3px);
-  border-color:#b98e45;
-}
-
-.channel-art {
+.channel {
   position:relative;
-  height:125px;
-  display:grid;
-  place-items:center;
-  background:linear-gradient(145deg,#202228,#111317);
-  cursor:pointer;
+  min-width:0;
+  min-height:125px;
+  padding:13px 8px;
+  border:1px solid #292929;
+  border-radius:15px;
+  background:linear-gradient(145deg,#1b1b1b,#101010);
+  color:white;
+  text-align:center;
 }
 
-.channel-logo {
-  width:70px;
-  height:65px;
+.channel:active {transform:scale(.97)}
+.channel.selected {border-color:var(--gold)}
+
+.logo {
+  width:54px;
+  height:54px;
   display:grid;
   place-items:center;
-  padding:5px;
-  border:1px solid #45464b;
-  border-radius:10px;
-  background:linear-gradient(145deg,#35373e,#111317);
-  color:white;
-  font-size:20px;
+  margin:0 auto 9px;
+  border:1px solid var(--border);
+  border-radius:14px;
+  background:#29251c;
+  color:var(--gold);
+  font-size:19px;
   font-weight:900;
-  text-align:center;
-}
-
-.channel-live {
-  position:absolute;
-  top:8px;
-  right:8px;
-  padding:4px 7px;
-  border-radius:5px;
-  background:var(--red);
-  color:white;
-  font-size:8px;
-  font-weight:bold;
-}
-
-.favorite-button {
-  position:absolute;
-  top:7px;
-  left:7px;
-  width:26px;
-  height:26px;
-  border:0;
-  border-radius:50%;
-  background:#090a0bbd;
-  color:white;
-  font-size:16px;
-}
-
-.favorite-button.selected { color:var(--gold); }
-
-.channel-name {
-  padding:11px 6px;
   overflow:hidden;
-  text-align:center;
-  text-overflow:ellipsis;
-  white-space:nowrap;
-  font-size:12px;
 }
 
-.empty-state {
-  grid-column:1/-1;
-  padding:40px 20px;
-  border:1px dashed #46413a;
-  border-radius:12px;
-  background:#111317;
-  text-align:center;
-}
-
-.empty-state .empty-icon {
-  margin-bottom:12px;
-  font-size:34px;
-}
-
-.empty-state strong {
-  display:block;
-  margin-bottom:9px;
-  font-size:16px;
-}
-
-.empty-state p {
-  max-width:380px;
-  margin:0 auto 17px;
-  color:var(--muted);
-  font-size:12px;
-  line-height:1.6;
-}
-
-/* VIDEO PLAYER */
-
-.panel {
-  margin-top:30px;
-  padding:19px;
-  border:1px solid var(--line);
-  border-radius:11px;
-  background:var(--panel);
-}
-
-.panel h2 {
-  margin:0 0 15px;
-  font-size:17px;
-}
-
-.video-box {
-  width:100%;
-  aspect-ratio:16/9;
-  overflow:hidden;
-  border-radius:8px;
-  background:#000;
-}
-
-video {
+.logo img {
   width:100%;
   height:100%;
   object-fit:contain;
+  background:white;
 }
 
-.status {
-  margin-top:10px;
-  color:var(--muted);
+.channel-name {
+  display:block;
+  overflow:hidden;
+  white-space:nowrap;
+  text-overflow:ellipsis;
   font-size:11px;
+  font-weight:700;
 }
 
-/* ADD CHANNEL FORM */
-
-.form-grid {
-  display:grid;
-  grid-template-columns:1fr 1fr;
-  gap:13px;
+.channel-group {
+  display:block;
+  margin-top:5px;
+  color:#888;
+  overflow:hidden;
+  white-space:nowrap;
+  text-overflow:ellipsis;
+  font-size:9px;
 }
 
-.field {
-  display:flex;
-  flex-direction:column;
-  gap:7px;
-}
-
-.field.full { grid-column:1/-1; }
-
-.field label {
-  color:#c7c7cb;
-  font-size:11px;
-  font-weight:bold;
-}
-
-.field input,
-.field select {
-  width:100%;
-  height:43px;
-  padding:0 12px;
-  border:1px solid #34363c;
-  border-radius:7px;
-  outline:0;
-  background:#090b0f;
-  color:white;
-  font-size:12px;
-}
-
-.field input:focus,
-.field select:focus { border-color:var(--gold); }
-
-.form-buttons {
-  display:flex;
-  gap:10px;
-  flex-wrap:wrap;
-  margin-top:15px;
-}
-
-.hint {
-  margin-top:13px;
-  color:#888a92;
-  font-size:10px;
-  line-height:1.6;
-}
-
-/* BOTTOM NAVIGATION */
-
-.bottom-nav {
-  position:fixed;
-  z-index:15;
-  right:0;
-  bottom:0;
-  left:var(--sidebar-width);
-  height:66px;
-  display:flex;
-  align-items:center;
-  justify-content:center;
-  gap:clamp(35px,8vw,115px);
-  border-top:1px solid #292b30;
-  background:rgba(8,9,11,.97);
-}
-
-.bottom-nav button {
-  display:flex;
-  flex-direction:column;
-  align-items:center;
-  gap:4px;
+.fav {
+  position:absolute;
+  top:6px;
+  right:7px;
+  padding:3px;
   border:0;
-  background:transparent;
-  color:#aaaab0;
-  font-size:10px;
+  background:none;
+  color:#777;
+  font-size:17px;
 }
 
-.bottom-nav button span { font-size:21px; }
-.bottom-nav button.active { color:var(--gold); }
+.fav.active {color:var(--gold)}
+
+.empty {
+  grid-column:1/-1;
+  padding:35px 15px;
+  border:1px dashed #383838;
+  border-radius:15px;
+  color:#888;
+  text-align:center;
+  font-size:13px;
+  line-height:1.7;
+}
+
+.player {
+  overflow:hidden;
+  background:#000;
+  border:1px solid var(--border);
+  border-radius:18px;
+}
+
+video {
+  display:block;
+  width:100%;
+  aspect-ratio:16/9;
+  background:#000;
+}
+
+.player-placeholder {
+  display:grid;
+  place-items:center;
+  aspect-ratio:16/9;
+  padding:20px;
+  color:#777;
+  text-align:center;
+  font-size:13px;
+}
+
+.player-info {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+  padding:14px;
+}
+
+.player-info strong {font-size:13px}
+.player-info span {font-size:10px;color:var(--gold)}
 
 footer {
-  padding:25px 0 5px;
-  color:#686a70;
-  text-align:center;
+  position:fixed;
+  z-index:60;
+  right:0;
+  bottom:0;
+  left:0;
+  display:flex;
+  justify-content:space-around;
+  padding:10px 10px calc(10px + env(safe-area-inset-bottom));
+  background:rgba(12,12,12,.97);
+  border-top:1px solid var(--border);
+  backdrop-filter:blur(18px);
+}
+
+.nav-btn {
+  min-width:58px;
+  padding:5px;
+  border:0;
+  background:none;
+  color:#858585;
   font-size:10px;
 }
 
-/* RESPONSIVE */
-
-@media(max-width:1100px) {
-  .channel-grid { grid-template-columns:repeat(4,minmax(0,1fr)); }
-  .main { padding-left:18px; padding-right:18px; }
+.nav-btn span {
+  display:block;
+  margin-bottom:4px;
+  font-size:19px;
 }
 
-@media(max-width:700px) {
-  .sidebar { display:none; }
+.nav-btn.active {color:var(--gold)}
 
-  .main {
-    margin:0;
-    padding:12px 13px 95px;
-  }
-
-  .topbar {
-    flex-wrap:wrap;
-    justify-content:space-between;
-    gap:10px;
-  }
-
-  .mobile-brand {
-    display:flex;
-    align-items:center;
-    gap:9px;
-    width:100%;
-    margin-bottom:4px;
-    font-size:14px;
-    font-weight:bold;
-  }
-
-  .mobile-brand .brand-logo {
-    width:35px;
-    height:35px;
-    font-size:14px;
-  }
-
-  .search-wrap {
-    width:auto;
-    flex:1;
-  }
-
-  .top-actions { gap:5px; }
-  .top-actions .btn { padding:10px 8px; font-size:10px; }
-
-  .hero {
-    grid-template-columns:1fr;
-    gap:15px;
-    padding:20px 16px;
-  }
-
-  .hero h1 { font-size:34px; }
-  .hero p { font-size:12px; }
-  .hero-art { height:175px; }
-  .cricket-symbol { font-size:80px; }
-
-  .category-row { gap:7px; }
-  .category { padding:9px 15px; font-size:11px; }
-
-  .channel-grid {
-    grid-template-columns:repeat(3,minmax(0,1fr));
-    gap:8px;
-  }
-
-  .channel-art { height:95px; }
-  .channel-logo { width:53px; height:50px; font-size:15px; }
-  .channel-name { font-size:10px; }
-
-  .bottom-nav {
-    left:0;
-    right:0;
-    height:auto;
-    justify-content:space-around;
-    gap:0;
-    padding:9px 0 calc(9px + env(safe-area-inset-bottom));
-  }
-
-  .bottom-nav button { font-size:9px; }
-  .bottom-nav button span { font-size:19px; }
-
-  .form-grid { grid-template-columns:1fr; }
-  .field.full { grid-column:auto; }
+@media(min-width:700px) {
+  main {padding:25px}
+  .channel-grid {grid-template-columns:repeat(5,minmax(0,1fr))}
+  .hero {min-height:230px;padding:35px}
+  .hero h1 {font-size:42px}
 }
 
-@media(min-width:701px) and (max-width:900px) {
-  :root { --sidebar-width:175px; }
-  .channel-grid { grid-template-columns:repeat(3,minmax(0,1fr)); }
+@media(min-width:1050px) {
+  .channel-grid {grid-template-columns:repeat(6,minmax(0,1fr))}
+}
+
+@media(max-width:360px) {
+  main {padding:12px}
+  .channel-grid {gap:7px}
+  .channel {padding:10px 5px}
+  .logo {width:47px;height:47px}
+  .brand-name {font-size:14px}
 }
 </style>
 </head>
 
 <body>
-<div class="app">
 
-<!-- LEFT SIDEBAR -->
-<aside class="sidebar">
-
+<header>
   <div class="brand">
-    <div class="brand-logo">ID</div>
-    <div class="brand-name">INDUS<br><span>DIGITAL</span></div>
+    <div class="brand-mark">I</div>
+    <div>
+      <div class="brand-name">INDUS DIGITAL</div>
+      <div class="brand-sub">PREMIUM LIVE TV</div>
+    </div>
   </div>
+  <div class="status">● DIGITAL TV</div>
+</header>
 
-  <div class="menu-label">LIVE TV</div>
+<main>
 
-  <button class="nav-link active" data-view="all">
-    <span class="nav-icon">▣</span>
-    All Channels <span id="sideCount">(0)</span>
-  </button>
+<section class="hero" id="home">
+  <div class="hero-tag">WELCOME TO INDUS</div>
+  <h1>Entertainment.<br>Without Limits.</h1>
+  <p>Your premium live television experience.</p>
+</section>
 
-  <button class="nav-link" data-view="history">
-    <span class="nav-icon">◷</span>History
-  </button>
+<section id="playlist-section">
+  <div class="section-title">Connect Your Playlist</div>
 
-  <button class="nav-link" data-view="favorites">
-    <span class="nav-icon">☆</span>Favorite
-  </button>
+  <div class="playlist-box">
+    <label for="playlistUrl">M3U / M3U8 PLAYLIST URL</label>
 
-  <div class="sidebar-divider"></div>
+    <input
+      id="playlistUrl"
+      class="url-input"
+      type="url"
+      inputmode="url"
+      placeholder="Enter your M3U or M3U8 link"
+      autocomplete="url"
+    >
 
-  <button class="nav-link" data-category="Live Cricket">
-    <span class="nav-icon">🏏</span>Live Cricket
-  </button>
-
-  <button class="nav-link" data-category="Sports">
-    <span class="nav-icon">⚽</span>Sports
-  </button>
-
-  <button class="nav-link" data-category="News">
-    <span class="nav-icon">▤</span>News
-  </button>
-
-  <button class="nav-link" data-category="Movies">
-    <span class="nav-icon">▣</span>Movies
-  </button>
-
-  <button class="nav-link" data-category="Music">
-    <span class="nav-icon">♫</span>Music
-  </button>
-
-  <button class="nav-link" data-category="Entertainment">
-    <span class="nav-icon">✦</span>Entertainment
-  </button>
-
-  <div class="sidebar-divider"></div>
-
-  <button class="nav-link" onclick="scrollToAdd()">
-    <span class="nav-icon">＋</span>Add Channel
-  </button>
-
-  <div class="sidebar-footer">
-    <strong>INDUS DIGITAL</strong><br>
-    Your entertainment destination.
-  </div>
-
-</aside>
-
-<!-- MAIN CONTENT -->
-<main class="main">
-
-  <header class="topbar">
-
-    <div class="mobile-brand">
-      <div class="brand-logo">ID</div>
-      <div>INDUS <span style="color:var(--gold)">DIGITAL</span></div>
-    </div>
-
-    <div class="search-wrap">
-      <span class="search-icon">⌕</span>
-      <input id="search" type="search" placeholder="Search Channel">
-    </div>
-
-    <div class="top-actions">
-      <button class="btn" onclick="setView('favorites')">★ Favorites</button>
-      <button class="btn btn-gold" onclick="scrollToAdd()">＋ Add Channel</button>
-    </div>
-
-  </header>
-
-  <!-- HERO -->
-  <section class="hero">
-
-    <div class="hero-copy">
-      <div class="hero-kicker">WELCOME TO INDUS DIGITAL</div>
-
-      <h1>
-        Live TV. Anytime.<br>
-        <span>Anywhere.</span>
-      </h1>
-
-      <p>Your favorite channels in one place.</p>
-
-      <button class="watch-button"
-        onclick="document.getElementById('channels').scrollIntoView({behavior:'smooth'})">
-        ▶ &nbsp; Watch Now
+    <div class="actions">
+      <button class="btn btn-gold" id="loadBtn" onclick="loadPlaylist()">
+        LOAD PLAYLIST
+      </button>
+      <button class="btn btn-dark" onclick="refreshPlaylist()" aria-label="Refresh playlist">
+        ↻
       </button>
     </div>
 
-    <div class="hero-art">
-      <div class="stadium-light light-left"></div>
-      <div class="stadium-light light-right"></div>
-      <div class="cricket-symbol">🏏</div>
-      <div class="hero-art-caption">LIVE SPORTS & ENTERTAINMENT</div>
-      <div class="live-badge">LIVE</div>
+    <div class="actions">
+      <button class="btn btn-dark" style="flex:1" onclick="clearPlaylist()">
+        CLEAR PLAYLIST
+      </button>
     </div>
 
-  </section>
+    <p class="hint">
+      Enter your playlist link and tap Load Playlist.
+      Your URL is saved on this device. It will not load automatically
+      when you reopen INDUS DIGITAL.
+    </p>
 
-  <!-- CATEGORY FILTERS -->
-  <div class="category-row" id="categories">
-
-    <button class="category active" data-category="All">All</button>
-    <button class="category" data-category="Hindi">Hindi</button>
-    <button class="category" data-category="English">English</button>
-    <button class="category" data-category="Tamil">Tamil</button>
-    <button class="category" data-category="Telugu">Telugu</button>
-    <button class="category" data-category="Sports">Sports</button>
-    <button class="category" data-category="News">News</button>
-    <button class="category" data-category="Movies">Movies</button>
-
+    <div id="message" class="message" role="status" aria-live="polite"></div>
   </div>
+</section>
 
-  <!-- CHANNELS -->
-  <section id="channels">
+<div class="stats">
+  <div class="stat">
+    <strong id="channelCount">0</strong>
+    <span>CHANNELS</span>
+  </div>
+  <div class="stat">
+    <strong id="categoryCount">0</strong>
+    <span>CATEGORIES</span>
+  </div>
+  <div class="stat">
+    <strong id="favoriteCount">0</strong>
+    <span>FAVORITES</span>
+  </div>
+</div>
 
-    <div class="section-heading">
-      <h2>Live Channels</h2>
-      <span class="channel-count" id="channelCount">0 Channels</span>
+<section id="live-section">
+  <div class="section-title">Live Television</div>
+
+  <input
+    id="searchInput"
+    class="search"
+    type="search"
+    placeholder="⌕ Search channels..."
+    oninput="renderChannels()"
+  >
+
+  <div class="category-list" id="categories"></div>
+
+  <div class="channel-grid" id="channelGrid">
+    <div class="empty">
+      <div style="font-size:28px">📺</div>
+      Your channels will appear here.<br>
+      Connect your M3U playlist to get started.
     </div>
+  </div>
+</section>
 
-    <div class="channel-grid" id="channelGrid">
+<section id="player-section">
+  <div class="section-title">Now Playing</div>
 
-      <div class="empty-state">
-        <div class="empty-icon">📺</div>
-        <strong>Your channels will appear here</strong>
-        <p>Add your own authorized channel stream URLs to start watching on INDUS DIGITAL.</p>
-        <button class="btn btn-gold" onclick="scrollToAdd()">＋ Add Your First Channel</button>
-      </div>
-
-    </div>
-  </section>
-
-  <!-- VIDEO PLAYER -->
-  <section class="panel" id="playerPanel">
-
-    <h2 id="playerTitle">Now Playing</h2>
-
-    <div class="video-box">
-      <video id="video" controls playsinline preload="metadata"></video>
-    </div>
-
-    <div class="status" id="playerStatus">
+  <div class="player">
+    <div id="playerPlaceholder" class="player-placeholder">
       Select a channel to start watching.
     </div>
 
-  </section>
+    <video
+      id="video"
+      controls
+      playsinline
+      webkit-playsinline
+      style="display:none"
+    ></video>
 
-  <!-- ADD CHANNEL -->
-  <section class="panel" id="addPanel">
-
-    <h2>＋ Add Your Channel</h2>
-
-    <form id="addForm">
-
-      <div class="form-grid">
-
-        <div class="field">
-          <label for="channelName">Channel Name</label>
-          <input id="channelName" type="text"
-            placeholder="Enter channel name" required>
-        </div>
-
-        <div class="field">
-          <label for="channelCategory">Category / Language</label>
-          <select id="channelCategory">
-            <option>Hindi</option>
-            <option>English</option>
-            <option>Tamil</option>
-            <option>Telugu</option>
-            <option>Sports</option>
-            <option>News</option>
-            <option>Movies</option>
-            <option>Music</option>
-            <option>Entertainment</option>
-            <option>Live Cricket</option>
-            <option>Other</option>
-          </select>
-        </div>
-
-        <div class="field full">
-          <label for="channelUrl">Direct Stream URL</label>
-          <input id="channelUrl" type="url"
-            placeholder="https://example.com/live/stream.m3u8" required>
-        </div>
-
-      </div>
-
-      <div class="form-buttons">
-        <button class="btn btn-gold" type="submit">Save Channel</button>
-        <button class="btn" type="reset">Clear</button>
-        <button class="btn" type="button" id="deleteAll">Delete All Channels</button>
-      </div>
-
-    </form>
-
-    <div class="hint">
-      Add only streams you own or are authorized to watch.
-      Playback depends on stream format, provider permissions,
-      internet connection and device compatibility.
-      Your channels are saved locally in this browser.
+    <div class="player-info">
+      <strong id="nowPlaying">No channel selected</strong>
+      <span id="playStatus">READY</span>
     </div>
-
-  </section>
-
-  <footer>
-    © <span id="year"></span> INDUS DIGITAL · YOUR ENTERTAINMENT DESTINATION
-  </footer>
+  </div>
+</section>
 
 </main>
 
-<!-- BOTTOM NAVIGATION -->
-<nav class="bottom-nav">
-
-  <button class="active" onclick="setView('all')">
+<footer>
+  <button class="nav-btn active" onclick="navigate('home',this)">
     <span>⌂</span>Home
   </button>
 
-  <button onclick="document.getElementById('search').focus()">
-    <span>⌕</span>Find
+  <button class="nav-btn" onclick="navigate('live-section',this)">
+    <span>▣</span>Live TV
   </button>
 
-  <button onclick="document.getElementById('channels').scrollIntoView({behavior:'smooth'})">
-    <span>▣</span>TV
+  <button class="nav-btn" onclick="showFavorites(this)">
+    <span>♡</span>Favorites
   </button>
 
-  <button onclick="setView('history')">
-    <span>⇩</span>Download
+  <button class="nav-btn" onclick="navigate('player-section',this)">
+    <span>▶</span>Player
   </button>
 
-  <button onclick="scrollToAdd()">
-    <span>☻</span>Me
+  <button class="nav-btn" onclick="navigate('playlist-section',this)">
+    <span>⚙</span>Playlist
   </button>
-
-</nav>
-
-</div>
+</footer>
 
 <script>
 "use strict";
 
-const CHANNEL_KEY = "indusDigital.channels.v5";
-const FAVORITE_KEY = "indusDigital.favorites.v5";
-const HISTORY_KEY = "indusDigital.history.v5";
-
-const $ = id => document.getElementById(id);
+const STORAGE_URL = "indus_playlist_url";
+const STORAGE_FAVS = "indus_favorites";
 
 let channels = [];
-let favorites = new Set();
-let historyList = [];
-let currentView = "all";
-let currentCategory = "All";
-let hlsPlayer = null;
+let favorites = new Set(
+  JSON.parse(localStorage.getItem(STORAGE_FAVS) || "[]")
+);
 
-function makeId() {
-  return "channel-" + Date.now() + "-" +
-    Math.random().toString(36).slice(2,8);
+let activeCategory = "All";
+let favoritesOnly = false;
+let currentChannel = null;
+let hls = null;
+
+const video = document.getElementById("video");
+
+function showMessage(text, type = "success") {
+  const box = document.getElementById("message");
+  box.textContent = text;
+  box.className = "message show" +
+    (type === "error" ? " error" : "");
 }
 
-function validUrl(value) {
+function hideMessage() {
+  document.getElementById("message").className = "message";
+}
+
+function validatePlaylistUrl(value) {
   try {
     const url = new URL(value);
     return url.protocol === "https:" || url.protocol === "http:";
@@ -1004,386 +636,422 @@ function validUrl(value) {
   }
 }
 
-function escapeHTML(value) {
-  return String(value).replace(/[&<>"']/g, char => ({
-    "&":"&amp;",
-    "<":"&lt;",
-    ">":"&gt;",
-    '"':"&quot;",
-    "'":"&#39;"
-  })[char]);
+function parseAttributes(line) {
+  const result = {};
+  const regex = /([\w-]+)\s*=\s*("(?:[^"]*)"|'(?:[^']*)'|[^\s]*)/g;
+  let match;
+
+  while ((match = regex.exec(line)) !== null) {
+    result[match[1].toLowerCase()] =
+      match[2].replace(/^["']|["']$/g, "");
+  }
+
+  return result;
 }
 
-function initials(name) {
-  return name.trim().split(/\s+/)
-    .slice(0,2)
-    .map(word => word[0])
-    .join("")
-    .toUpperCase();
+function parseM3U(content) {
+  const lines = content.replace(/^\uFEFF/, "").split(/\r?\n/);
+  const result = [];
+  let pending = null;
+
+  for (const rawLine of lines) {
+    const line = rawLine.trim();
+
+    if (!line) continue;
+
+    if (line.startsWith("#EXTINF:")) {
+      const comma = line.indexOf(",");
+      const metadata = comma >= 0 ? line.slice(0, comma) : line;
+      const title = comma >= 0
+        ? line.slice(comma + 1).trim()
+        : "";
+
+      const attrs = parseAttributes(metadata);
+
+      pending = {
+        name: title || attrs["tvg-name"] || "Unknown Channel",
+        logo: attrs["tvg-logo"] || "",
+        group: attrs["group-title"] || "Other",
+        id: attrs["tvg-id"] || ""
+      };
+
+      continue;
+    }
+
+    if (line.startsWith("#")) continue;
+
+    if (pending) {
+      if (/^https?:\/\//i.test(line)) {
+        result.push({
+          ...pending,
+          url: line,
+          key: result.length + "-" + line
+        });
+      }
+
+      pending = null;
+    }
+  }
+
+  return result;
 }
 
-/* STORAGE */
+async function loadPlaylist() {
+  const input = document.getElementById("playlistUrl");
+  const button = document.getElementById("loadBtn");
+  const url = input.value.trim();
 
-function loadData() {
+  if (!validatePlaylistUrl(url)) {
+    showMessage("Please enter a valid HTTP or HTTPS M3U/M3U8 URL.", "error");
+    return;
+  }
+
+  localStorage.setItem(STORAGE_URL, url);
+  button.disabled = true;
+  button.textContent = "LOADING...";
+  hideMessage();
+
   try {
-    const storedChannels = JSON.parse(
-      localStorage.getItem(CHANNEL_KEY) || "[]"
-    );
+    const response = await fetch(url, {
+      method: "GET",
+      cache: "no-store"
+    });
 
-    const storedFavorites = JSON.parse(
-      localStorage.getItem(FAVORITE_KEY) || "[]"
-    );
+    if (!response.ok) {
+      throw new Error("Playlist server returned HTTP " + response.status);
+    }
 
-    const storedHistory = JSON.parse(
-      localStorage.getItem(HISTORY_KEY) || "[]"
-    );
+    const content = await response.text();
 
-    channels = Array.isArray(storedChannels) ? storedChannels : [];
-    favorites = new Set(
-      Array.isArray(storedFavorites) ? storedFavorites : []
-    );
-    historyList = Array.isArray(storedHistory) ? storedHistory : [];
+    if (!content.trim().startsWith("#EXTM3U")) {
+      throw new Error("The URL did not return a valid M3U playlist.");
+    }
 
-  } catch {
-    channels = [];
-    favorites = new Set();
-    historyList = [];
+    const parsed = parseM3U(content);
+
+    if (!parsed.length) {
+      throw new Error("No playable channel entries were found.");
+    }
+
+    channels = parsed;
+    activeCategory = "All";
+    favoritesOnly = false;
+
+    renderCategories();
+    renderChannels();
+    updateStats();
+
+    showMessage("Successfully loaded " + channels.length + " channels.");
+  } catch (error) {
+    let explanation = error.message;
+
+    if (error instanceof TypeError) {
+      explanation =
+        "Could not access the playlist. Check your connection and URL. " +
+        "The playlist provider may block browser CORS access.";
+    }
+
+    showMessage(explanation, "error");
+  } finally {
+    button.disabled = false;
+    button.textContent = "LOAD PLAYLIST";
   }
 }
 
-function saveData() {
-  localStorage.setItem(CHANNEL_KEY, JSON.stringify(channels));
-  localStorage.setItem(FAVORITE_KEY, JSON.stringify([...favorites]));
-  localStorage.setItem(HISTORY_KEY, JSON.stringify(historyList));
+function refreshPlaylist() {
+  const url = document.getElementById("playlistUrl").value.trim();
+
+  if (!url) {
+    showMessage("Enter your playlist URL first.", "error");
+    return;
+  }
+
+  loadPlaylist();
 }
 
-/* CHANNEL DISPLAY */
+function clearPlaylist() {
+  if (!confirm("Clear the saved playlist URL and loaded channels?")) {
+    return;
+  }
+
+  localStorage.removeItem(STORAGE_URL);
+
+  channels = [];
+  currentChannel = null;
+  activeCategory = "All";
+  favoritesOnly = false;
+
+  document.getElementById("playlistUrl").value = "";
+  document.getElementById("searchInput").value = "";
+
+  stopPlayer();
+  renderCategories();
+  renderChannels();
+  updateStats();
+
+  showMessage("Playlist cleared from this device.");
+}
+
+function renderCategories() {
+  const container = document.getElementById("categories");
+  const groups = [...new Set(channels.map(c => c.group))].sort();
+
+  container.innerHTML = "";
+
+  ["All", "Favorites", ...groups].forEach(group => {
+    const button = document.createElement("button");
+
+    button.className = "chip" +
+      (activeCategory === group ? " active" : "");
+
+    button.textContent = group;
+
+    button.onclick = () => {
+      activeCategory = group;
+      favoritesOnly = group === "Favorites";
+
+      renderCategories();
+      renderChannels();
+    };
+
+    container.appendChild(button);
+  });
+}
 
 function renderChannels() {
+  const grid = document.getElementById("channelGrid");
+  const query = document.getElementById("searchInput")
+    .value.trim().toLowerCase();
 
-  let list = [...channels];
+  grid.innerHTML = "";
 
-  if (currentView === "favorites") {
-    list = list.filter(channel => favorites.has(channel.id));
-  }
+  const filtered = channels.filter(channel => {
+    const matchesSearch =
+      channel.name.toLowerCase().includes(query) ||
+      channel.group.toLowerCase().includes(query);
 
-  if (currentView === "history") {
-    list = list.filter(channel => historyList.includes(channel.id));
-  }
+    const matchesCategory =
+      activeCategory === "All" ||
+      activeCategory === "Favorites" ||
+      channel.group === activeCategory;
 
-  if (currentCategory !== "All") {
-    list = list.filter(channel =>
-      channel.category === currentCategory
-    );
-  }
+    const matchesFavorite =
+      !favoritesOnly || favorites.has(channel.key);
 
-  const query = $("search").value.trim().toLowerCase();
-
-  if (query) {
-    list = list.filter(channel =>
-      (channel.name + " " + channel.category)
-        .toLowerCase()
-        .includes(query)
-    );
-  }
-
-  $("channelCount").textContent =
-    list.length + (list.length === 1 ? " Channel" : " Channels");
-
-  $("sideCount").textContent = "(" + channels.length + ")";
-
-  const grid = $("channelGrid");
-
-  if (list.length === 0) {
-    const message = channels.length === 0
-      ? "Your channels will appear here"
-      : "No matching channels found";
-
-    grid.innerHTML = `
-      <div class="empty-state">
-        <div class="empty-icon">📺</div>
-        <strong>${message}</strong>
-        <p>
-          ${channels.length === 0
-            ? "Add your own authorized channel stream URLs to start watching."
-            : "Try another category, search term or section."}
-        </p>
-        <button class="btn btn-gold" onclick="scrollToAdd()">
-          ＋ Add Channel
-        </button>
-      </div>
-    `;
-
-  } else {
-
-    grid.innerHTML = list.map(channel => `
-      <article class="channel-card">
-
-        <div class="channel-art" onclick="playChannel('${channel.id}')">
-
-          <span class="channel-live">LIVE</span>
-
-          <button class="favorite-button
-            ${favorites.has(channel.id) ? "selected" : ""}"
-            aria-label="Toggle favorite"
-            onclick="event.stopPropagation();toggleFavorite('${channel.id}')">
-            ${favorites.has(channel.id) ? "★" : "☆"}
-          </button>
-
-          <div class="channel-logo">
-            ${escapeHTML(initials(channel.name))}
-          </div>
-
-        </div>
-
-        <div class="channel-name"
-          onclick="playChannel('${channel.id}')">
-          ${escapeHTML(channel.name)}
-        </div>
-
-      </article>
-    `).join("");
-
-  }
-
-  document.querySelectorAll(".category").forEach(button => {
-    button.classList.toggle(
-      "active",
-      button.dataset.category === currentCategory
-    );
+    return matchesSearch && matchesCategory && matchesFavorite;
   });
 
-  document.querySelectorAll(".nav-link").forEach(button => {
-    button.classList.toggle(
-      "active",
-      button.dataset.view === currentView ||
-      (button.dataset.category &&
-       button.dataset.category === currentCategory)
-    );
+  if (!filtered.length) {
+    grid.innerHTML = `
+      <div class="empty">
+        No channels found.<br>
+        Load a playlist or change your search.
+      </div>`;
+    return;
+  }
+
+  filtered.forEach(channel => {
+    const card = document.createElement("div");
+
+    card.className = "channel" +
+      (currentChannel?.key === channel.key ? " selected" : "");
+
+    const logo = document.createElement("div");
+    logo.className = "logo";
+
+    if (channel.logo && /^https?:\/\//i.test(channel.logo)) {
+      const img = document.createElement("img");
+
+      img.src = channel.logo;
+      img.alt = "";
+      img.loading = "lazy";
+
+      img.onerror = () => {
+        logo.textContent = channel.name.slice(0, 2).toUpperCase();
+      };
+
+      logo.appendChild(img);
+    } else {
+      logo.textContent = channel.name.slice(0, 2).toUpperCase();
+    }
+
+    const name = document.createElement("span");
+    name.className = "channel-name";
+    name.textContent = channel.name;
+
+    const group = document.createElement("span");
+    group.className = "channel-group";
+    group.textContent = channel.group;
+
+    const fav = document.createElement("button");
+
+    fav.className = "fav" +
+      (favorites.has(channel.key) ? " active" : "");
+
+    fav.textContent = favorites.has(channel.key) ? "♥" : "♡";
+    fav.setAttribute("aria-label", "Toggle favorite");
+
+    fav.onclick = event => {
+      event.stopPropagation();
+      toggleFavorite(channel);
+    };
+
+    card.append(logo, name, group, fav);
+    card.onclick = () => playChannel(channel);
+
+    grid.appendChild(card);
   });
 }
 
-function render() {
+function toggleFavorite(channel) {
+  if (favorites.has(channel.key)) {
+    favorites.delete(channel.key);
+  } else {
+    favorites.add(channel.key);
+  }
+
+  localStorage.setItem(
+    STORAGE_FAVS,
+    JSON.stringify([...favorites])
+  );
+
+  updateStats();
   renderChannels();
 }
 
-/* FAVORITES */
+function updateStats() {
+  document.getElementById("channelCount").textContent =
+    channels.length;
 
-function toggleFavorite(id) {
-  if (favorites.has(id)) {
-    favorites.delete(id);
-  } else {
-    favorites.add(id);
-  }
+  document.getElementById("categoryCount").textContent =
+    new Set(channels.map(c => c.group)).size;
 
-  saveData();
-  render();
+  document.getElementById("favoriteCount").textContent =
+    favorites.size;
 }
 
-/* VIEW FILTERS */
+function playChannel(channel) {
+  currentChannel = channel;
 
-function setView(view) {
-  currentView = view;
-  currentCategory = "All";
-  render();
+  document.getElementById("playerPlaceholder").style.display = "none";
+  video.style.display = "block";
 
-  $("channels").scrollIntoView({behavior:"smooth"});
-}
+  document.getElementById("nowPlaying").textContent = channel.name;
+  document.getElementById("playStatus").textContent = "CONNECTING";
 
-document.querySelectorAll(".nav-link").forEach(button => {
-  button.addEventListener("click", () => {
-
-    if (button.dataset.category) {
-      currentCategory = button.dataset.category;
-      currentView = "all";
-    } else if (button.dataset.view) {
-      currentView = button.dataset.view;
-      currentCategory = "All";
-    }
-
-    render();
-    $("channels").scrollIntoView({behavior:"smooth"});
-  });
-});
-
-$("categories").addEventListener("click", event => {
-  const button = event.target.closest("[data-category]");
-  if (!button) return;
-
-  currentCategory = button.dataset.category;
-  currentView = "all";
-  render();
-});
-
-$("search").addEventListener("input", render);
-
-/* VIDEO PLAYER */
-
-function stopPlayer() {
-  const video = $("video");
-
-  if (hlsPlayer) {
-    hlsPlayer.destroy();
-    hlsPlayer = null;
+  if (hls) {
+    hls.destroy();
+    hls = null;
   }
 
   video.pause();
   video.removeAttribute("src");
   video.load();
-}
 
-function playChannel(id) {
-  const channel = channels.find(item => item.id === id);
-  if (!channel) return;
-
-  if (!validUrl(channel.url)) {
-    alert("This channel has an invalid stream URL.");
-    return;
-  }
-
-  stopPlayer();
-
-  const video = $("video");
-
-  $("playerTitle").textContent = channel.name;
-  $("playerStatus").textContent = "Loading stream...";
-
-  historyList = [
-    id,
-    ...historyList.filter(item => item !== id)
-  ].slice(0,30);
-
-  saveData();
+  const url = channel.url;
 
   if (video.canPlayType("application/vnd.apple.mpegurl")) {
-
-    video.src = channel.url;
+    video.src = url;
 
     video.play().catch(() => {
-      $("playerStatus").textContent = "Press play to start.";
+      document.getElementById("playStatus").textContent = "TAP PLAY";
     });
 
   } else if (window.Hls && Hls.isSupported()) {
+    hls = new Hls();
 
-    hlsPlayer = new Hls();
-    hlsPlayer.loadSource(channel.url);
-    hlsPlayer.attachMedia(video);
+    hls.loadSource(url);
+    hls.attachMedia(video);
 
-    hlsPlayer.on(Hls.Events.MANIFEST_PARSED, () => {
+    hls.on(Hls.Events.MANIFEST_PARSED, () => {
       video.play().catch(() => {
-        $("playerStatus").textContent = "Press play to start.";
+        document.getElementById("playStatus").textContent = "TAP PLAY";
       });
     });
 
-    hlsPlayer.on(Hls.Events.ERROR, (event, data) => {
+    hls.on(Hls.Events.ERROR, (event, data) => {
       if (data.fatal) {
-        $("playerStatus").textContent =
-          "Stream unavailable or unsupported.";
+        document.getElementById("playStatus").textContent =
+          "PLAYBACK ERROR";
       }
     });
 
   } else {
-
-    video.src = channel.url;
-
-    video.play().catch(() => {
-      $("playerStatus").textContent =
-        "This format may not be supported by your device.";
-    });
-
+    document.getElementById("playStatus").textContent =
+      "FORMAT NOT SUPPORTED";
   }
 
-  $("playerPanel").scrollIntoView({behavior:"smooth"});
+  renderChannels();
+
+  document.getElementById("player-section").scrollIntoView({
+    behavior: "smooth",
+    block: "start"
+  });
 }
 
-$("video").addEventListener("playing", () => {
-  $("playerStatus").textContent = "● Playing";
-});
-
-$("video").addEventListener("waiting", () => {
-  $("playerStatus").textContent = "Buffering...";
-});
-
-$("video").addEventListener("error", () => {
-  $("playerStatus").textContent = "Playback error.";
-});
-
-/* ADD CHANNEL */
-
-$("addForm").addEventListener("submit", event => {
-  event.preventDefault();
-
-  const name = $("channelName").value.trim();
-  const category = $("channelCategory").value;
-  const url = $("channelUrl").value.trim();
-
-  if (!name || !validUrl(url)) {
-    alert("Please enter a channel name and valid HTTP or HTTPS stream URL.");
-    return;
+function stopPlayer() {
+  if (hls) {
+    hls.destroy();
+    hls = null;
   }
 
-  channels.push({
-    id:makeId(),
-    name,
-    category,
-    url,
-    addedAt:Date.now()
+  video.pause();
+  video.removeAttribute("src");
+  video.load();
+  video.style.display = "none";
+
+  document.getElementById("playerPlaceholder").style.display = "grid";
+  document.getElementById("nowPlaying").textContent = "No channel selected";
+  document.getElementById("playStatus").textContent = "READY";
+}
+
+function navigate(section, button) {
+  favoritesOnly = false;
+
+  document.querySelectorAll(".nav-btn").forEach(btn => {
+    btn.classList.remove("active");
   });
 
-  saveData();
+  button.classList.add("active");
 
-  event.target.reset();
+  const target = document.getElementById(section);
 
-  currentView = "all";
-  currentCategory = "All";
-
-  render();
-
-  alert("Your channel has been added.");
-
-  $("channels").scrollIntoView({behavior:"smooth"});
-});
-
-/* DELETE CHANNELS */
-
-$("deleteAll").addEventListener("click", () => {
-
-  if (channels.length === 0) {
-    alert("There are no channels to delete.");
-    return;
+  if (target) {
+    target.scrollIntoView({
+      behavior: "smooth",
+      block: "start"
+    });
   }
-
-  if (!confirm("Delete all channels, favorites and history?")) {
-    return;
-  }
-
-  stopPlayer();
-
-  channels = [];
-  favorites.clear();
-  historyList = [];
-
-  saveData();
-  render();
-});
-
-/* NAVIGATION */
-
-function scrollToAdd() {
-  $("addPanel").scrollIntoView({behavior:"smooth"});
-
-  setTimeout(() => {
-    $("channelName").focus();
-  },400);
 }
 
-/* START */
+function showFavorites(button) {
+  favoritesOnly = true;
+  activeCategory = "Favorites";
 
-$("year").textContent = new Date().getFullYear();
+  renderCategories();
+  renderChannels();
 
-loadData();
-render();
+  document.querySelectorAll(".nav-btn").forEach(btn => {
+    btn.classList.remove("active");
+  });
 
+  button.classList.add("active");
+
+  document.getElementById("live-section").scrollIntoView({
+    behavior: "smooth"
+  });
+}
+
+/* Restore the saved URL only.
+   No automatic playlist fetch or channel loading. */
+
+document.getElementById("playlistUrl").value =
+  localStorage.getItem(STORAGE_URL) || "";
+
+renderCategories();
+renderChannels();
+updateStats();
 </script>
+
 </body>
 </html>
