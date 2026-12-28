@@ -1,448 +1,1499 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>INDUS DIGITAL | AI Stream HUD</title>
-  <link rel="preconnect" href="https://googleapis.com">
-  <link rel="preconnect" href="https://gstatic.com" crossorigin>
-  <link href="https://googleapis.com" rel="stylesheet">
-  <script src="https://jsdelivr.net"></script>
-  <style>
-    :root {
-      --bg-void: #07080b;
-      --bg-panel: #10131a;
-      --bg-card: #161a24;
-      --border-subtle: rgba(255, 255, 255, 0.09);
-      --border-cyan: rgba(0, 212, 255, 0.45);
-      --accent-blue: #3b6ef5;
-      --accent-cyan: #00d4ff;
-      --accent-green: #10b981;
-      --text-primary: #f5f7fa;
-      --text-secondary: #8a93a6;
-      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-      --font-mono: 'JetBrains Mono', monospace;
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#07080b">
+<title>INDUS DIGITAL | AI Stream HUD</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+
+<script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.17/dist/hls.min.js"></script>
+
+<style>
+:root {
+  --bg-void: #07080b;
+  --bg-panel: #10131a;
+  --bg-card: #161a24;
+  --border-subtle: rgba(255,255,255,.09);
+  --border-cyan: rgba(0,212,255,.45);
+  --accent-blue: #3b6ef5;
+  --accent-cyan: #00d4ff;
+  --accent-green: #10b981;
+  --text-primary: #f5f7fa;
+  --text-secondary: #8a93a6;
+  --font-sans: Inter,-apple-system,BlinkMacSystemFont,sans-serif;
+  --font-mono: "JetBrains Mono",monospace;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html {
+  scroll-behavior: smooth;
+  background: var(--bg-void);
+}
+
+body {
+  background: radial-gradient(ellipse at 50% -15%,#172337 0%,var(--bg-void) 46%);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+}
+
+button,input { font: inherit; }
+button { color: inherit; cursor: pointer; }
+
+.app-container {
+  width: 100%;
+  max-width: 540px;
+  padding: calc(14px + env(safe-area-inset-top)) 14px calc(108px + env(safe-area-inset-bottom));
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.top-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 4px 2px 12px;
+  border-bottom: 1px solid rgba(255,255,255,.07);
+}
+
+.brand-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.logo-square {
+  width: 46px;
+  height: 46px;
+  border-radius: 12px;
+  background: linear-gradient(135deg,#2563eb,#00d4ff);
+  display: grid;
+  place-items: center;
+  font-weight: 800;
+  font-size: 1.35rem;
+  color: white;
+  box-shadow: 0 0 22px rgba(0,212,255,.3);
+}
+
+.brand-name {
+  font-weight: 800;
+  font-size: 1.05rem;
+  line-height: 1.08;
+  letter-spacing: .035em;
+}
+
+.status-right {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 5px;
+}
+
+.hud-pill,.live-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: rgba(0,212,255,.1);
+  border: 1px solid var(--border-cyan);
+  color: var(--accent-cyan);
+  font-family: var(--font-mono);
+  font-size: .64rem;
+  font-weight: 600;
+  padding: 5px 9px;
+  border-radius: 8px;
+  white-space: nowrap;
+}
+
+.dot-cyan,.dot-green {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--accent-cyan);
+  box-shadow: 0 0 7px var(--accent-cyan);
+  animation: pulse 1.8s infinite;
+}
+
+.net-label {
+  font-family: var(--font-mono);
+  font-size: .62rem;
+  color: var(--accent-green);
+  letter-spacing: .06em;
+}
+
+@keyframes pulse {
+  50% { opacity: .35; }
+}
+
+.hero-card {
+  position: relative;
+  background: linear-gradient(135deg,#111925 0%,#0b0e15 100%);
+  border: 1px solid var(--border-subtle);
+  border-radius: 17px;
+  padding: 18px 16px 15px;
+  overflow: hidden;
+  min-height: 194px;
+}
+
+#fsdCurveCanvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.hero-inner {
+  position: relative;
+  z-index: 2;
+}
+
+.hero-heading {
+  font-size: clamp(1.35rem,5vw,1.55rem);
+  font-weight: 800;
+  line-height: 1.18;
+  letter-spacing: -.035em;
+  margin-bottom: 6px;
+}
+
+.hero-sub {
+  font-family: var(--font-mono);
+  font-size: .62rem;
+  color: #9ba6b8;
+  letter-spacing: .045em;
+  line-height: 1.5;
+  margin-bottom: 16px;
+}
+
+.stats-row {
+  display: grid;
+  grid-template-columns: repeat(3,1fr);
+  gap: 8px;
+}
+
+.stat-box {
+  position: relative;
+  background: rgba(24,30,43,.82);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(255,255,255,.1);
+  border-radius: 11px;
+  padding: 9px 5px;
+  text-align: center;
+}
+
+.stat-num {
+  font-size: 1.28rem;
+  font-weight: 800;
+  color: white;
+}
+
+.stat-txt {
+  font-family: var(--font-mono);
+  font-size: .56rem;
+  color: #a3adbd;
+  letter-spacing: .055em;
+  margin-top: 2px;
+}
+
+.fav-corner-heart {
+  position: absolute;
+  top: 5px;
+  right: 8px;
+  color: #ef4444;
+  font-size: .75rem;
+}
+
+.panel {
+  background: linear-gradient(145deg,#121722,#10131a);
+  border: 1px solid var(--border-subtle);
+  border-radius: 17px;
+  padding: 14px;
+}
+
+.np-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 10px;
+}
+
+.np-label,.section-title {
+  font-size: .76rem;
+  font-weight: 700;
+  letter-spacing: .06em;
+  color: #cbd2de;
+}
+
+.live-pill {
+  background: rgba(16,185,129,.14);
+  border-color: rgba(16,185,129,.45);
+  color: var(--accent-green);
+  padding: 3px 8px;
+}
+
+.dot-green {
+  background: var(--accent-green);
+  box-shadow: 0 0 6px var(--accent-green);
+}
+
+.video-box {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16/9;
+  background: #030406;
+  border-radius: 11px;
+  overflow: hidden;
+  border: 1px solid var(--border-subtle);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+video {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  background: #000;
+}
+
+.video-placeholder {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  color: #8792a5;
+  text-align: center;
+  padding: 18px;
+  background: radial-gradient(ellipse at center,rgba(26,47,72,.48),#050608 72%);
+}
+
+.video-placeholder .play-symbol {
+  font-size: 2.2rem;
+  color: #00d4ff;
+  text-shadow: 0 0 20px rgba(0,212,255,.55);
+}
+
+.video-placeholder strong {
+  font-size: .85rem;
+  color: #e5eaf2;
+}
+
+.video-placeholder small {
+  font-family: var(--font-mono);
+  font-size: .59rem;
+  line-height: 1.5;
+}
+
+.video-overlay-controls {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to top,rgba(0,0,0,.7),transparent 48%);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 9px;
+  opacity: 0;
+  transition: opacity .2s;
+  pointer-events: none;
+}
+
+.video-box:hover .video-overlay-controls,
+.video-box:focus-within .video-overlay-controls {
+  opacity: 1;
+}
+
+.transport-center {
+  margin: auto;
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  pointer-events: auto;
+}
+
+.ctrl-btn {
+  background: rgba(15,18,25,.78);
+  backdrop-filter: blur(8px);
+  border: 1px solid rgba(255,255,255,.2);
+  color: white;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: .9rem;
+}
+
+.ctrl-btn.play-main {
+  width: 45px;
+  height: 45px;
+  font-size: 1.1rem;
+}
+
+.progress-bar-line {
+  width: 100%;
+  height: 3px;
+  background: rgba(255,255,255,.25);
+  border-radius: 2px;
+  overflow: hidden;
+}
+
+.progress-bar-fill {
+  width: 0;
+  height: 100%;
+  background: var(--accent-cyan);
+}
+
+.np-meta {
+  margin-top: 10px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+
+.np-title {
+  font-size: .9rem;
+  font-weight: 700;
+  letter-spacing: .01em;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.np-sub {
+  font-family: var(--font-mono);
+  font-size: .62rem;
+  color: var(--text-secondary);
+  margin-top: 3px;
+}
+
+.section-title { margin-bottom: 9px; }
+
+.search-row {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.search-box {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  background: var(--bg-panel);
+  border: 1px solid var(--border-subtle);
+  border-radius: 11px;
+  padding: 0 11px;
+  min-width: 0;
+}
+
+.search-box .search-icon { color: #8a93a6; }
+
+.search-box input {
+  flex: 1;
+  min-width: 0;
+  background: transparent;
+  border: 0;
+  color: white;
+  font-size: .8rem;
+  padding: 12px 8px;
+  outline: none;
+}
+
+.search-box input::placeholder { color: #788296; }
+
+.mic-btn {
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
+  border-radius: 11px;
+  background: linear-gradient(145deg,#4380ff,#315bd7);
+  border: 1px solid rgba(255,255,255,.12);
+  color: white;
+  font-size: 1.1rem;
+  display: grid;
+  place-items: center;
+  box-shadow: 0 4px 14px rgba(59,110,245,.3);
+}
+
+.mic-btn.listening {
+  background: #dc3545;
+  animation: pulse 1s infinite;
+}
+
+.cat-pills {
+  display: flex;
+  gap: 7px;
+  overflow-x: auto;
+  padding-bottom: 7px;
+  margin-bottom: 9px;
+  scrollbar-width: none;
+}
+
+.cat-pills::-webkit-scrollbar { display: none; }
+
+.cat-pill {
+  background: #151923;
+  border: 1px solid var(--border-subtle);
+  color: #aab3c2;
+  font-size: .72rem;
+  font-weight: 500;
+  padding: 7px 13px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+.cat-pill.active {
+  background: var(--accent-blue);
+  border-color: var(--accent-blue);
+  color: white;
+  box-shadow: 0 3px 12px rgba(59,110,245,.2);
+}
+
+.channels-grid {
+  display: grid;
+  grid-template-columns: repeat(2,minmax(0,1fr));
+  gap: 9px;
+  max-height: 390px;
+  overflow-y: auto;
+  padding-right: 2px;
+  scrollbar-width: thin;
+  scrollbar-color: #354055 transparent;
+}
+
+.ch-card {
+  min-width: 0;
+  min-height: 55px;
+  background: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  border-radius: 11px;
+  padding: 10px 11px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  transition: border-color .2s,background .2s;
+  text-align: left;
+}
+
+.ch-card:hover,.ch-card.active {
+  border-color: var(--accent-cyan);
+  background: rgba(59,110,245,.14);
+}
+
+.ch-info { min-width: 0; }
+
+.ch-name {
+  font-size: .77rem;
+  font-weight: 650;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ch-cat {
+  font-family: var(--font-mono);
+  font-size: .57rem;
+  color: var(--text-secondary);
+  text-transform: uppercase;
+  margin-top: 4px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.heart-btn {
+  background: none;
+  border: 0;
+  font-size: 1rem;
+  color: #778194;
+  cursor: pointer;
+  flex-shrink: 0;
+  padding: 4px;
+}
+
+.heart-btn.saved { color: #ef4444; }
+
+.empty-state {
+  grid-column: 1/-1;
+  text-align: center;
+  padding: 26px 12px;
+  color: #8994a7;
+  font-size: .78rem;
+  line-height: 1.6;
+  border: 1px dashed rgba(255,255,255,.12);
+  border-radius: 12px;
+}
+
+.playlist-panel {
+  background: var(--bg-panel);
+  border: 1px solid var(--border-subtle);
+  border-radius: 15px;
+  padding: 14px;
+  display: none;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.playlist-panel.open { display: flex; }
+
+.preset-row {
+  display: grid;
+  grid-template-columns: repeat(2,1fr);
+  gap: 7px;
+}
+
+.preset-chip {
+  background: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  color: white;
+  font-size: .7rem;
+  padding: 9px 5px;
+  border-radius: 8px;
+  cursor: pointer;
+  text-align: center;
+}
+
+.url-input {
+  width: 100%;
+  background: #08090d;
+  border: 1px solid var(--border-subtle);
+  border-radius: 9px;
+  padding: 11px 12px;
+  color: white;
+  font-family: var(--font-mono);
+  font-size: .72rem;
+  outline: none;
+}
+
+.url-input:focus,.search-box:focus-within {
+  border-color: var(--border-cyan);
+}
+
+.action-btns { display: flex; gap: 8px; }
+
+.btn-load,.btn-clear {
+  border: 0;
+  border-radius: 9px;
+  padding: 11px;
+  font-weight: 650;
+  font-size: .75rem;
+  cursor: pointer;
+}
+
+.btn-load {
+  flex: 1;
+  background: var(--accent-blue);
+  color: white;
+}
+
+.btn-clear {
+  background: rgba(255,255,255,.09);
+  color: white;
+  padding-inline: 15px;
+}
+
+.helper {
+  font-size: .65rem;
+  line-height: 1.5;
+  color: #8994a7;
+}
+
+.status-message {
+  font-family: var(--font-mono);
+  font-size: .65rem;
+  color: var(--accent-cyan);
+  min-height: 15px;
+}
+
+.floating-dock {
+  position: fixed;
+  bottom: calc(13px + env(safe-area-inset-bottom));
+  left: 50%;
+  transform: translateX(-50%);
+  background: rgba(18,21,29,.94);
+  backdrop-filter: blur(22px);
+  -webkit-backdrop-filter: blur(22px);
+  border: 1px solid rgba(255,255,255,.13);
+  border-radius: 999px;
+  padding: 6px 7px;
+  display: flex;
+  gap: 2px;
+  z-index: 200;
+  box-shadow: 0 12px 32px rgba(0,0,0,.72);
+  width: max-content;
+  max-width: 96vw;
+}
+
+.dock-tab {
+  background: transparent;
+  border: 0;
+  color: #8b95a7;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  padding: 7px 13px;
+  border-radius: 999px;
+  font-size: .6rem;
+  font-weight: 500;
+  cursor: pointer;
+  min-width: 58px;
+}
+
+.dock-tab .ico {
+  font-size: 1.02rem;
+  line-height: 1.1;
+}
+
+.dock-tab.active {
+  background: rgba(255,255,255,.12);
+  color: white;
+}
+
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: calc(82px + env(safe-area-inset-bottom));
+  transform: translate(-50%,12px);
+  background: #1a2332;
+  border: 1px solid rgba(0,212,255,.35);
+  color: #eafaff;
+  padding: 10px 14px;
+  border-radius: 10px;
+  font-size: .72rem;
+  opacity: 0;
+  pointer-events: none;
+  transition: .2s;
+  z-index: 300;
+  max-width: 90vw;
+  text-align: center;
+}
+
+.toast.show {
+  opacity: 1;
+  transform: translate(-50%,0);
+}
+
+.hidden { display: none !important; }
+
+@media(min-width:700px) {
+  .app-container { max-width: 760px; padding-top: 24px; }
+  .channels-grid { max-height: 520px; }
+  .hero-card { min-height: 210px; }
+}
+
+@media(max-width:360px) {
+  .app-container { padding-left: 10px; padding-right: 10px; }
+  .dock-tab { padding: 7px 9px; min-width: 51px; }
+  .brand-name { font-size: .95rem; }
+  .stat-num { font-size: 1.1rem; }
+}
+
+button:focus-visible {
+  outline: 2px solid var(--accent-cyan);
+  outline-offset: 2px;
+}
+</style>
+</head>
+
+<body>
+<main class="app-container" id="home">
+
+<header class="top-bar">
+  <div class="brand-left">
+    <div class="logo-square">I</div>
+    <div class="brand-name">INDUS<br>DIGITAL</div>
+  </div>
+  <div class="status-right">
+    <div class="hud-pill"><span class="dot-cyan"></span> AI STREAM HUD</div>
+    <div class="net-label" id="networkStatus">NET: ONLINE</div>
+  </div>
+</header>
+
+<section class="hero-card" aria-label="Dashboard overview">
+  <canvas id="fsdCurveCanvas"></canvas>
+  <div class="hero-inner">
+    <h1 class="hero-heading">Entertainment.<br>Without Limits.</h1>
+    <p class="hero-sub">NEURAL M3U AUTONOMOUS STREAM ENGINE</p>
+    <div class="stats-row">
+      <div class="stat-box">
+        <div class="stat-num" id="channelCount">0</div>
+        <div class="stat-txt">CHANNELS</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-num" id="categoryCount">0</div>
+        <div class="stat-txt">CATEGORIES</div>
+      </div>
+      <div class="stat-box">
+        <span class="fav-corner-heart">♥</span>
+        <div class="stat-num" id="favoriteCount">0</div>
+        <div class="stat-txt">FAVORITES</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="panel" id="playerSection">
+  <div class="np-header">
+    <div class="np-label">NOW PLAYING</div>
+    <div class="live-pill"><span class="dot-green"></span> LIVE</div>
+  </div>
+
+  <div class="video-box" id="videoBox">
+    <video id="tvPlayer" playsinline webkit-playsinline controls preload="metadata"></video>
+    <div class="video-placeholder" id="videoPlaceholder">
+      <div class="play-symbol">▶</div>
+      <strong>Ready to stream</strong>
+      <small>LOAD YOUR M3U PLAYLIST TO BEGIN<br>YOUR CHANNELS WILL APPEAR HERE</small>
+    </div>
+    <div class="video-overlay-controls">
+      <div></div>
+      <div class="transport-center">
+        <button class="ctrl-btn" id="previousBtn" aria-label="Previous channel">|◀</button>
+        <button class="ctrl-btn play-main" id="overlayPlayBtn" aria-label="Play or pause">Ⅱ</button>
+        <button class="ctrl-btn" id="nextBtn" aria-label="Next channel">▶|</button>
+      </div>
+      <div class="progress-bar-line">
+        <div class="progress-bar-fill" id="progressFill"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="np-meta">
+    <div style="min-width:0">
+      <div class="np-title" id="nowTitle">No channel selected</div>
+      <div class="np-sub" id="nowSubtitle">M3U • WAITING FOR PLAYLIST</div>
+    </div>
+  </div>
+</section>
+
+<section id="liveSection">
+  <div class="section-title">LIVE TELEVISION &amp; AI CO-PILOT</div>
+
+  <div class="search-row">
+    <label class="search-box">
+      <span class="search-icon">⌕</span>
+      <input id="searchInput" type="search" placeholder="Search channel or ask AI..." autocomplete="off">
+    </label>
+    <button class="mic-btn" id="micBtn" aria-label="Voice search">🎙</button>
+  </div>
+
+  <div class="cat-pills" id="categoryPills">
+    <button class="cat-pill active" data-category="All Channels">All Channels</button>
+  </div>
+
+  <div class="channels-grid" id="channelsGrid">
+    <div class="empty-state">
+      Your channel list will appear here.<br>
+      Open Playlist and paste your M3U URL to get started.
+    </div>
+  </div>
+</section>
+
+<section class="playlist-panel" id="playlistPanel">
+  <div class="np-header">
+    <div class="np-label">PLAYLIST SOURCE</div>
+    <button class="btn-clear" id="closePlaylistBtn" style="padding:6px 10px">Close ✕</button>
+  </div>
+
+  <div class="preset-row">
+    <button class="preset-chip" data-preset="url">Paste M3U URL</button>
+    <button class="preset-chip" data-preset="file">Choose M3U file</button>
+  </div>
+
+  <input class="url-input" id="playlistUrl" type="url" placeholder="https://example.com/playlist.m3u">
+
+  <input class="hidden" id="playlistFile" type="file" accept=".m3u,.m3u8,.txt,audio/x-mpegurl,application/vnd.apple.mpegurl">
+
+  <div class="action-btns">
+    <button class="btn-load" id="loadPlaylistBtn">LOAD PLAYLIST</button>
+    <button class="btn-clear" id="clearPlaylistBtn">Clear</button>
+  </div>
+
+  <div class="status-message" id="playlistStatus" aria-live="polite"></div>
+
+  <p class="helper">
+    Only use playlist links and streams you are authorized to access.
+    Some playlist hosts block browser requests (CORS); if a URL cannot load,
+    download the M3U file and use “Choose M3U file”.
+    Your playlist is processed in this browser.
+  </p>
+</section>
+
+</main>
+
+<nav class="floating-dock" aria-label="Main navigation">
+  <button class="dock-tab active" data-tab="home"><span class="ico">⌂</span>Home</button>
+  <button class="dock-tab" data-tab="liveSection"><span class="ico">▣</span>Live TV</button>
+  <button class="dock-tab" data-tab="favorites"><span class="ico">☆</span>Favorites</button>
+  <button class="dock-tab" data-tab="playerSection"><span class="ico">▶</span>Player</button>
+  <button class="dock-tab" data-tab="playlist"><span class="ico">☷</span>Playlist</button>
+</nav>
+
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+(() => {
+  "use strict";
+
+  const $ = id => document.getElementById(id);
+  const player = $("tvPlayer");
+
+  let channels = [];
+  let favorites = new Set(
+    JSON.parse(localStorage.getItem("indus-favorites") || "[]")
+  );
+  let activeCategory = "All Channels";
+  let currentIndex = -1;
+  let hls = null;
+  let toastTimer;
+
+  const escapeText = value =>
+    String(value || "").replace(/[&<>"']/g, ch => ({
+      "&":"&amp;",
+      "<":"&lt;",
+      ">":"&gt;",
+      '"':"&quot;",
+      "'":"&#39;"
+    }[ch]));
+
+  function toast(message) {
+    const el = $("toast");
+    el.textContent = message;
+    el.classList.add("show");
+
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(
+      () => el.classList.remove("show"),
+      2600
+    );
+  }
+
+  function setStatus(message) {
+    $("playlistStatus").textContent = message;
+  }
+
+  function updateStats() {
+    $("channelCount").textContent =
+      channels.length.toLocaleString();
+
+    $("categoryCount").textContent =
+      new Set(channels.map(c => c.category).filter(Boolean)).size;
+
+    $("favoriteCount").textContent = favorites.size;
+  }
+
+  // M3U PLAYLIST PARSER
+
+  function parseM3U(text) {
+    const lines = text.replace(/^\uFEFF/, "").split(/\r?\n/);
+    const result = [];
+    let pending = null;
+
+    for (const raw of lines) {
+      const line = raw.trim();
+      if (!line) continue;
+
+      if (line.startsWith("#EXTINF")) {
+        const comma = line.indexOf(",");
+        const meta = comma >= 0 ? line.slice(0, comma) : line;
+        const name = comma >= 0
+          ? line.slice(comma + 1).trim()
+          : "Unknown channel";
+
+        const attr = key => {
+          const match = meta.match(
+            new RegExp(key + '="([^"]*)"', "i")
+          );
+          return match ? match[1].trim() : "";
+        };
+
+        pending = {
+          name: name || attr("tvg-name") || "Unknown channel",
+          category: attr("group-title") || "Uncategorized",
+          logo: attr("tvg-logo"),
+          id: attr("tvg-id")
+        };
+
+      } else if (!line.startsWith("#") && pending) {
+
+        if (/^(https?:|rtmp:|rtsp:|udp:|file:)/i.test(line)) {
+          result.push({...pending, url: line});
+        }
+
+        pending = null;
+      }
     }
 
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      -webkit-tap-highlight-color: transparent;
+    return result;
+  }
+
+  function categories() {
+    return [
+      "All Channels",
+      ...Array.from(
+        new Set(channels.map(c => c.category || "Uncategorized"))
+      ).sort((a,b) => a.localeCompare(b))
+    ];
+  }
+
+  function renderCategories() {
+    const wrap = $("categoryPills");
+    wrap.innerHTML = "";
+
+    categories().forEach(category => {
+      const button = document.createElement("button");
+
+      button.className =
+        "cat-pill" +
+        (activeCategory === category ? " active" : "");
+
+      button.textContent = category;
+      button.dataset.category = category;
+
+      button.addEventListener("click", () => {
+        activeCategory = category;
+        renderCategories();
+        renderChannels();
+      });
+
+      wrap.appendChild(button);
+    });
+  }
+
+  // CHANNEL GRID
+
+  function renderChannels() {
+    const grid = $("channelsGrid");
+    const query = $("searchInput").value.trim().toLowerCase();
+
+    let list = channels.map((channel,index) => ({
+      ...channel,
+      index
+    }));
+
+    if (activeCategory === "__favorites") {
+      list = list.filter(c => favorites.has(c.url));
+    } else if (activeCategory !== "All Channels") {
+      list = list.filter(c => c.category === activeCategory);
     }
 
-    body {
-      background-color: var(--bg-void);
-      color: var(--text-primary);
-      font-family: var(--font-sans);
-      min-height: 100vh;
-      display: flex;
-      justify-content: center;
+    if (query) {
+      list = list.filter(c =>
+        (c.name + " " + c.category).toLowerCase().includes(query)
+      );
     }
 
-    .app-container {
-      width: 100%;
-      max-width: 540px;
-      padding: 14px 14px 98px;
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
+    grid.innerHTML = "";
+
+    if (!list.length) {
+      const empty = document.createElement("div");
+      empty.className = "empty-state";
+
+      empty.textContent = channels.length
+        ? "No matching channels. Try another search or category."
+        : "Your channel list will appear here. Open Playlist and paste your M3U URL to get started.";
+
+      grid.appendChild(empty);
+      return;
     }
 
-    /* Top Header */
-    header.top-bar {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 4px 2px;
+    const fragment = document.createDocumentFragment();
+
+    list.forEach(channel => {
+      const card = document.createElement("div");
+
+      card.className =
+        "ch-card" +
+        (channel.index === currentIndex ? " active" : "");
+
+      card.setAttribute("role","button");
+      card.setAttribute("tabindex","0");
+
+      card.innerHTML = `
+        <div class="ch-info">
+          <div class="ch-name">${escapeText(channel.name)}</div>
+          <div class="ch-cat">${escapeText(channel.category)}</div>
+        </div>
+        <button class="heart-btn ${favorites.has(channel.url)?"saved":""}"
+          aria-label="Toggle favorite"
+          title="Favorite">♥</button>
+      `;
+
+      card.addEventListener("click", event => {
+        if (event.target.closest(".heart-btn")) return;
+        playChannel(channel.index);
+      });
+
+      card.addEventListener("keydown", event => {
+        if (event.key === "Enter" || event.key === " ") {
+          event.preventDefault();
+          playChannel(channel.index);
+        }
+      });
+
+      card.querySelector(".heart-btn").addEventListener("click", event => {
+        event.stopPropagation();
+        toggleFavorite(channel.url);
+      });
+
+      fragment.appendChild(card);
+    });
+
+    grid.appendChild(fragment);
+  }
+
+  // FAVORITES
+
+  function toggleFavorite(url) {
+    if (favorites.has(url)) {
+      favorites.delete(url);
+    } else {
+      favorites.add(url);
     }
 
-    .brand-left {
-      display: flex;
-      align-items: center;
-      gap: 10px;
+    localStorage.setItem(
+      "indus-favorites",
+      JSON.stringify([...favorites])
+    );
+
+    updateStats();
+    renderChannels();
+  }
+
+  // VIDEO PLAYER
+
+  function stopStream() {
+    if (hls) {
+      hls.destroy();
+      hls = null;
     }
 
-    .logo-square {
-      width: 36px;
-      height: 36px;
-      border-radius: 10px;
-      background: linear-gradient(135deg, #2563eb 0%, #00d4ff 100%);
-      display: grid;
-      place-items: center;
-      font-weight: 700;
-      font-size: 1.1rem;
-      color: #fff;
-      box-shadow: 0 0 16px rgba(0, 212, 255, 0.35);
+    player.pause();
+    player.removeAttribute("src");
+    player.load();
+  }
+
+  async function playChannel(index) {
+    const channel = channels[index];
+    if (!channel) return;
+
+    currentIndex = index;
+    stopStream();
+
+    $("videoPlaceholder").classList.add("hidden");
+    $("nowTitle").textContent = channel.name;
+
+    $("nowSubtitle").textContent =
+      `${channel.category.toUpperCase()} • LIVE STREAM`;
+
+    renderChannels();
+
+    const url = channel.url;
+
+    try {
+      if (player.canPlayType("application/vnd.apple.mpegurl")) {
+        player.src = url;
+
+      } else if (window.Hls && Hls.isSupported()) {
+
+        hls = new Hls({
+          enableWorker: true,
+          lowLatencyMode: true
+        });
+
+        hls.loadSource(url);
+        hls.attachMedia(player);
+
+        hls.on(Hls.Events.ERROR, (_, data) => {
+          if (data.fatal) {
+            toast("Stream playback failed. Check the URL or stream compatibility.");
+            $("videoPlaceholder").classList.remove("hidden");
+          }
+        });
+
+      } else {
+        player.src = url;
+      }
+
+      const playPromise = player.play();
+
+      if (playPromise &&
+          typeof playPromise.then === "function") {
+        await playPromise;
+      }
+
+      toast("Playing " + channel.name);
+
+    } catch (error) {
+      $("videoPlaceholder").classList.remove("hidden");
+      toast("Playback could not start. Tap Play or check the stream.");
+    }
+  }
+
+  function moveChannel(step) {
+    if (!channels.length) return;
+
+    let next = currentIndex < 0
+      ? 0
+      : (currentIndex + step + channels.length) % channels.length;
+
+    playChannel(next);
+  }
+
+  // LOAD PLAYLIST
+
+  async function loadText(text, sourceName) {
+    setStatus("Reading playlist…");
+
+    const parsed = parseM3U(text);
+
+    if (!parsed.length) {
+      setStatus("No playable entries found. Check that this is a valid M3U playlist.");
+      toast("No channels found in playlist.");
+      return;
     }
 
-    .brand-name {
-      font-weight: 700;
-      font-size: 1.05rem;
-      letter-spacing: 0.14em;
+    stopStream();
+
+    channels = parsed;
+    currentIndex = -1;
+    activeCategory = "All Channels";
+
+    renderCategories();
+    renderChannels();
+    updateStats();
+
+    setStatus(
+      `Loaded ${channels.length} channels from ${sourceName}.`
+    );
+
+    toast(`${channels.length} channels loaded`);
+
+    $("videoPlaceholder").classList.remove("hidden");
+    $("nowTitle").textContent = "No channel selected";
+    $("nowSubtitle").textContent = "M3U • SELECT A CHANNEL";
+  }
+
+  async function loadFromUrl() {
+    const url = $("playlistUrl").value.trim();
+
+    if (!url) {
+      setStatus("Paste your M3U playlist URL first.");
+      return;
     }
 
-    .status-right {
-      display: flex;
-      flex-direction: column;
-      align-items: flex-end;
-      gap: 4px;
+    try {
+      setStatus("Connecting to playlist…");
+
+      const response = await fetch(url);
+
+      if (!response.ok) {
+        throw new Error("HTTP " + response.status);
+      }
+
+      await loadText(await response.text(), "URL");
+
+    } catch (error) {
+      setStatus(
+        "Could not fetch this URL. The host may block browser access (CORS). Try downloading the M3U file and loading it locally."
+      );
+    }
+  }
+
+  $("loadPlaylistBtn").addEventListener("click", loadFromUrl);
+
+  $("clearPlaylistBtn").addEventListener("click", () => {
+    $("playlistUrl").value = "";
+    $("playlistFile").value = "";
+
+    setStatus(
+      "Playlist URL cleared. Loaded channels remain until you load another playlist."
+    );
+  });
+
+  $("playlistFile").addEventListener("change", async event => {
+    const file = event.target.files && event.target.files[0];
+    if (!file) return;
+
+    try {
+      await loadText(await file.text(), file.name);
+    } catch {
+      setStatus("Unable to read this file.");
+    }
+  });
+
+  $("closePlaylistBtn").addEventListener("click", () => {
+    $("playlistPanel").classList.remove("open");
+  });
+
+  document.querySelectorAll("[data-preset]").forEach(button => {
+    button.addEventListener("click", () => {
+      if (button.dataset.preset === "file") {
+        $("playlistFile").click();
+      } else {
+        $("playlistUrl").focus();
+      }
+    });
+  });
+
+  // SEARCH
+
+  $("searchInput").addEventListener("input", renderChannels);
+
+  // PLAYER BUTTONS
+
+  $("previousBtn").addEventListener("click", () => moveChannel(-1));
+  $("nextBtn").addEventListener("click", () => moveChannel(1));
+
+  $("overlayPlayBtn").addEventListener("click", () => {
+    if (player.paused) {
+      player.play().catch(() => toast("Select a channel first."));
+    } else {
+      player.pause();
+    }
+  });
+
+  player.addEventListener("playing", () => {
+    $("videoPlaceholder").classList.add("hidden");
+  });
+
+  player.addEventListener("pause", () => {
+    $("overlayPlayBtn").textContent = "▶";
+  });
+
+  player.addEventListener("play", () => {
+    $("overlayPlayBtn").textContent = "Ⅱ";
+  });
+
+  player.addEventListener("error", () => {
+    if (currentIndex >= 0) {
+      toast("This stream is unavailable or unsupported.");
+    }
+  });
+
+  // BOTTOM NAVIGATION
+
+  document.querySelectorAll(".dock-tab").forEach(button => {
+    button.addEventListener("click", () => {
+
+      document.querySelectorAll(".dock-tab").forEach(b =>
+        b.classList.toggle("active", b === button)
+      );
+
+      const tab = button.dataset.tab;
+
+      if (tab === "playlist") {
+
+        $("playlistPanel").classList.add("open");
+
+        $("playlistPanel").scrollIntoView({
+          behavior: "smooth",
+          block: "center"
+        });
+
+      } else if (tab === "favorites") {
+
+        activeCategory = "__favorites";
+        renderCategories();
+        renderChannels();
+
+        $("liveSection").scrollIntoView({
+          behavior: "smooth",
+          block: "start"
+        });
+
+      } else {
+
+        if (activeCategory === "__favorites") {
+          activeCategory = "All Channels";
+        }
+
+        renderCategories();
+        renderChannels();
+
+        const target = $(tab);
+
+        if (target) {
+          target.scrollIntoView({
+            behavior: "smooth",
+            block: "start"
+          });
+        }
+      }
+    });
+  });
+
+  // VOICE SEARCH
+
+  const SpeechRecognition =
+    window.SpeechRecognition ||
+    window.webkitSpeechRecognition;
+
+  $("micBtn").addEventListener("click", () => {
+
+    if (!SpeechRecognition) {
+      toast("Voice search is not supported in this browser.");
+      return;
     }
 
-    .hud-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      background: rgba(0, 212, 255, 0.1);
-      border: 1px solid var(--border-cyan);
-      color: var(--accent-cyan);
-      font-family: var(--font-mono);
-      font-size: 0.64rem;
-      font-weight: 600;
-      padding: 3px 9px;
-      border-radius: 999px;
+    const recognition = new SpeechRecognition();
+
+    recognition.lang = "en-IN";
+    recognition.interimResults = false;
+    recognition.maxAlternatives = 1;
+
+    $("micBtn").classList.add("listening");
+    toast("Listening…");
+
+    recognition.onresult = event => {
+      $("searchInput").value =
+        event.results[0][0].transcript;
+
+      renderChannels();
+    };
+
+    recognition.onerror = () => {
+      toast("Voice search could not start.");
+    };
+
+    recognition.onend = () => {
+      $("micBtn").classList.remove("listening");
+    };
+
+    recognition.start();
+  });
+
+  // NETWORK STATUS
+
+  window.addEventListener("online", () => {
+    $("networkStatus").textContent = "NET: ONLINE";
+  });
+
+  window.addEventListener("offline", () => {
+    $("networkStatus").textContent = "NET: OFFLINE";
+  });
+
+  updateStats();
+
+  // ANIMATED NEURAL HUD
+
+  const canvas = $("fsdCurveCanvas");
+  const ctx = canvas.getContext("2d");
+
+  let animationFrame;
+
+  function drawCurve() {
+    const rect = canvas.getBoundingClientRect();
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+    if (
+      canvas.width !== Math.round(rect.width * dpr) ||
+      canvas.height !== Math.round(rect.height * dpr)
+    ) {
+      canvas.width = Math.round(rect.width * dpr);
+      canvas.height = Math.round(rect.height * dpr);
     }
 
-    .dot-cyan {
-      width: 6px;
-      height: 6px;
-      border-radius: 50%;
-      background: var(--accent-cyan);
-      box-shadow: 0 0 6px var(--accent-cyan);
-      animation: pulse 1.8s infinite;
+    ctx.setTransform(dpr,0,0,dpr,0,0);
+    ctx.clearRect(0,0,rect.width,rect.height);
+
+    const w = rect.width;
+    const h = rect.height;
+
+    ctx.save();
+    ctx.globalAlpha = .22;
+    ctx.strokeStyle = "#5c7897";
+    ctx.lineWidth = .5;
+
+    for (let i=0;i<9;i++) {
+      ctx.beginPath();
+      ctx.moveTo(w*.48+i*18,h);
+      ctx.lineTo(w*.72+i*12,h*.48);
+      ctx.stroke();
     }
 
-    @keyframes pulse {
-      0%, 100% { opacity: 1; }
-      50% { opacity: 0.35; }
+    for (let i=0;i<5;i++) {
+      ctx.beginPath();
+      ctx.moveTo(w*.48,h*.55+i*13);
+      ctx.lineTo(w,h*.55+i*13);
+      ctx.stroke();
     }
 
-    .net-label {
-      font-family: var(--font-mono);
-      font-size: 0.62rem;
-      color: var(--accent-green);
-      letter-spacing: 0.06em;
-    }
+    ctx.restore();
 
-    /* Hero Card with Curved FSD Neural Highway Canvas */
-    .hero-card {
-      position: relative;
-      background: linear-gradient(135deg, #111520 0%, #0b0e15 100%);
-      border: 1px solid var(--border-subtle);
-      border-radius: 18px;
-      padding: 18px 16px 14px;
-      overflow: hidden;
-    }
+    const t = Date.now()/1500;
 
-    canvas#fsdCurveCanvas {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      pointer-events: none;
-    }
+    ctx.beginPath();
+    ctx.moveTo(w*.55,h*.77);
+    ctx.bezierCurveTo(
+      w*.68,h*.65,
+      w*.70,h*.18,
+      w,h*.12
+    );
 
-    .hero-inner {
-      position: relative;
-      z-index: 2;
-    }
+    ctx.strokeStyle = "rgba(0,212,255,.18)";
+    ctx.lineWidth = 12;
+    ctx.stroke();
 
-    .hero-heading {
-      font-size: 1.48rem;
-      font-weight: 700;
-      line-height: 1.18;
-      letter-spacing: -0.02em;
-      margin-bottom: 6px;
-    }
+    ctx.beginPath();
+    ctx.moveTo(w*.55,h*.77);
+    ctx.bezierCurveTo(
+      w*.68,h*.65,
+      w*.70,h*.18,
+      w,h*.12
+    );
 
-    .hero-sub {
-      font-family: var(--font-mono);
-      font-size: 0.64rem;
-      color: var(--text-secondary);
-      letter-spacing: 0.08em;
-      line-height: 1.4;
-      margin-bottom: 16px;
-    }
+    ctx.strokeStyle = "#00d4ff";
+    ctx.lineWidth = 2;
+    ctx.shadowBlur = 12;
+    ctx.shadowColor = "#00d4ff";
+    ctx.stroke();
+    ctx.shadowBlur = 0;
 
-    .stats-row {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
-    }
+    const x = w*(.58+.38*((Math.sin(t)+1)/2));
+    const y = h*(.69-.52*((Math.sin(t)+1)/2));
 
-    .stat-box {
-      position: relative;
-      background: rgba(18, 22, 32, 0.85);
-      backdrop-filter: blur(10px);
-      border: 1px solid var(--border-subtle);
-      border-radius: 12px;
-      padding: 10px 8px;
-      text-align: center;
-    }
+    ctx.beginPath();
+    ctx.arc(x,y,2.5,0,Math.PI*2);
+    ctx.fillStyle = "#b8f6ff";
+    ctx.fill();
 
-    .stat-num {
-      font-size: 1.25rem;
-      font-weight: 700;
-      color: #fff;
-    }
+    animationFrame = requestAnimationFrame(drawCurve);
+  }
 
-    .stat-txt {
-      font-family: var(--font-mono);
-      font-size: 0.58rem;
-      color: var(--text-secondary);
-      letter-spacing: 0.08em;
-      margin-top: 2px;
-    }
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    drawCurve = () => {};
+  }
 
-    .fav-corner-heart {
-      position: absolute;
-      top: 6px;
-      right: 8px;
-      color: #ef4444;
-      font-size: 0.72rem;
-    }
+  drawCurve();
 
-    /* Now Playing Card */
-    .now-playing-card {
-      background: var(--bg-panel);
-      border: 1px solid var(--border-subtle);
-      border-radius: 18px;
-      padding: 14px;
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) {
+      cancelAnimationFrame(animationFrame);
+    } else if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      drawCurve();
     }
+  });
 
-    .np-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 10px;
-    }
-
-    .np-label {
-      font-size: 0.76rem;
-      font-weight: 700;
-      letter-spacing: 0.06em;
-      color: #d1d5db;
-    }
-
-    .live-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      background: rgba(16, 185, 129, 0.14);
-      border: 1px solid rgba(16, 185, 129, 0.45);
-      color: var(--accent-green);
-      font-family: var(--font-mono);
-      font-size: 0.64rem;
-      font-weight: 600;
-      padding: 2px 9px;
-      border-radius: 999px;
-    }
-
-    .dot-green {
-      width: 6px;
-      height: 6px;
-      border-radius: 50%;
-      background: var(--accent-green);
-    }
-
-    .video-box {
-      position: relative;
-      width: 100%;
-      aspect-ratio: 16 / 9;
-      background: #050608;
-      border-radius: 12px;
-      overflow: hidden;
-      border: 1px solid var(--border-subtle);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-
-    video#tvPlayer {
-      width: 100%;
-      height: 100%;
-      object-fit: contain;
-      background: #000;
-    }
-
-    .video-overlay-controls {
-      position: absolute;
-      inset: 0;
-      background: linear-gradient(to top, rgba(0, 0, 0, 0.75) 0%, transparent 45%);
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      padding: 10px 12px;
-      transition: opacity 0.25s;
-    }
-
-    .top-fs-row {
-      display: flex;
-      justify-content: flex-end;
-    }
-
-    .transport-center {
-      margin: auto;
-      display: flex;
-      align-items: center;
-      gap: 18px;
-    }
-
-    .ctrl-btn {
-      background: rgba(15, 18, 25, 0.75);
-      backdrop-filter: blur(8px);
-      border: 1px solid rgba(255, 255, 255, 0.18);
-      color: #fff;
-      width: 36px;
-      height: 36px;
-      border-radius: 50%;
-      display: grid;
-      place-items: center;
-      font-size: 0.85rem;
-      cursor: pointer;
-    }
-
-    .ctrl-btn:active {
-      transform: scale(0.92);
-    }
-
-    .ctrl-btn.play-main {
-      width: 46px;
-      height: 46px;
-      font-size: 1.05rem;
-      background: rgba(25, 30, 42, 0.88);
-    }
-
-    .progress-bar-line {
-      width: 100%;
-      height: 3px;
-      background: rgba(255, 255, 255, 0.2);
-      border-radius: 2px;
-      overflow: hidden;
-    }
-
-    .progress-bar-fill {
-      width: 100%;
-      height: 100%;
-      background: var(--accent-cyan);
-    }
-
-    .np-meta {
-      margin-top: 10px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .np-title {
-      font-size: 0.9rem;
-      font-weight: 700;
-      letter-spacing: 0.02em;
-    }
-
-    .np-sub {
-      font-family: var(--font-mono);
-      font-size: 0.66rem;
-      color: var(--text-secondary);
-      margin-top: 2px;
-    }
-
-    /* Live Television & AI Co-Pilot Section */
-    .section-title {
-      font-size: 0.76rem;
-      font-weight: 700;
-      letter-spacing: 0.06em;
-      color: #d1d5db;
-      margin-bottom: 8px;
-    }
-
-    .search-row {
-      display: flex;
-      gap: 8px;
-      margin-bottom: 10px;
-    }
-
-    .search-box {
-      flex: 1;
-      display: flex;
-      align-items: center;
-      background: var(--bg-panel);
-      border: 1px solid var(--border-subtle);
-      border-radius: 12px;
-      padding: 0 12px;
-    }
-
-    .search-box input {
-      flex: 1;
-      background: transparent;
-      border: none;
-      color: #fff;
-      font-size: 0.82rem;
-      padding: 11px 8px;
-      outline: none;
-    }
-
-    .mic-btn {
-      width: 42px;
-      height: 42px;
-      border-radius: 12px;
-      background: var(--accent-blue);
-      border: none;
-      color: #fff;
-      font-size: 1rem;
-      display: grid;
-      place-items: center;
-      cursor: pointer;
-      box-shadow: 0 4px 14px rgba(59, 110, 245, 0.4);
-    }
-
-    .mic-btn.listening {
-      background: #ef4444;
-    }
-
-    /* Category Pills */
-    .cat-pills {
-      display: flex;
-      gap: 7px;
-      overflow-x: auto;
-      padding-bottom: 6px;
-      margin-bottom: 10px;
-    }
-
-    .cat-pills::-webkit-scrollbar {
-      display: none;
-    }
-
-    .cat-pill {
-      background: var(--bg-panel);
-      border: 1px solid var(--border-subtle);
-      color: var(--text-secondary);
-      font-size: 0.74rem;
-      font-weight: 500;
-      padding: 6px 13px;
-      border-radius: 999px;
-      white-space: nowrap;
-      cursor: pointer;
-    }
-
-    .cat-pill.active {
-      background: var(--accent-blue);
-      border-color: var(--accent-blue);
-      color: #fff;
-    }
-
-    /* 2-Column Channel Cards Grid */
-    .channels-grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 9px;
-      max-height: 380px;
-      overflow-y: auto;
-    }
-
-    .ch-card {
-      background: var(--bg-card);
-      border: 1px solid var(--border-subtle);
-      border-radius: 12px;
-      padding: 11px 12px;
+})();
+</script>
+</body>
+</html>
